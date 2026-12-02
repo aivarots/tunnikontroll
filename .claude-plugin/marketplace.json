@@ -1,0 +1,11 @@
+{
+  "name": "tunnikontroll",
+  "owner": {"name": "Aivar Ots", "url": "https://github.com/aivarots"},
+  "plugins": [
+    {
+      "name": "tunnikontroll",
+      "source": "./plugin",
+      "description": "Viieminutiline lõpuviktoriin matemaatikatunnis Eesti riikliku õppekava järgi."
+    }
+  ]
+}

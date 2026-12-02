@@ -4,7 +4,7 @@ Viieminutiline lõpuviktoriin matemaatikatunni lõpus, õpilaste telefonides —
 matemaatikaõpetajale Eestis.
 
 - **Õpetaja ütleb AI-le teema** („Tee tunnikontroll: protsendi leidmine, 6. klass“). AI oskus
-  (`skill/tunnikontroll/`) leiab riiklikust õppekavast õpitulemuse, kirjutab 6 küsimust kolmes versioonis
+  (`plugin/skills/tunnikontroll/`) leiab riiklikust õppekavast õpitulemuse, kirjutab 6 küsimust kolmes versioonis
   (iga vale vastus on tüüpiline viga koos selgitusega), kontrollib arvutused koodiga ja annab ühe JSON-faili.
 - **Õpetaja avab faili** lehel https://aivarots.github.io/tunnikontroll/opetaja.html, projektoril on QR-kood,
   kell ja edetabel.
@@ -25,8 +25,9 @@ vastused ei lähe kuhugi mujale. Avaleht: https://aivarots.github.io/tunnikontro
 | `site/js/config.js` | Optional TURN servers for networks that block direct WebRTC. |
 | `site/js/peerjs.min.js`, `qrcode.js` | Vendored: PeerJS 1.5.5 (MIT), qrcode-generator 1.4.4 (MIT). |
 | `site/naidis/` | Sample quiz. |
-| `skill/tunnikontroll/` | The Agent Skill (Claude, ChatGPT, Claude Code): `SKILL.md`, `references/` (question rules, file format, the national curricula verbatim), `scripts/kontrolli.py` (format + typography check). |
-| `tools/paki_oskus.py` | Packs the skill into `site/tunnikontroll-oskus.zip` (also done by the Pages workflow). |
+| `plugin/` | The plugin: `plugin.json` (ChatGPT/Codex), `.claude-plugin/plugin.json` (Claude Code), `skills/tunnikontroll/`. The repo is its own marketplace: `.agents/plugins/marketplace.json` (ChatGPT workspace "Import marketplace", Codex) and `.claude-plugin/marketplace.json` (Claude Code). |
+| `plugin/skills/tunnikontroll/` | The Agent Skill: `SKILL.md`, `references/` (question rules, file format, the national curricula verbatim), `scripts/kontrolli.py` (format + typography check). |
+| `tools/paki_oskus.py` | Packs `site/tunnikontroll-oskus.zip` (the skill) and `site/tunnikontroll-plugin.zip` (the plugin); the Pages workflow runs it. Bump `version` in both plugin.json files when the skill changes. |
 
 Message protocol (phone → host): `hello {cid}`, `join {cid, name, nick}`, `ans {cid, k, pick, ms}`,
 `away {cid, away, awaySec}`, `done {cid, timeout}`. Host → phone: `state`, `game`, `res`, `open`,

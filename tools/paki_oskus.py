@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Pack skill/tunnikontroll/ into site/tunnikontroll-oskus.zip (served on the site for teachers to download).
+"""Pack plugin/skills/tunnikontroll/ into site/tunnikontroll-oskus.zip and plugin/ into site/tunnikontroll-plugin.zip
+(both served on the site for teachers to download).
 
     python tools/paki_oskus.py
 
@@ -11,18 +12,27 @@ import os
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "skill", "tunnikontroll")
+SRC = os.path.join(ROOT, "plugin", "skills", "tunnikontroll")
 OUT = os.path.join(ROOT, "site", "tunnikontroll-oskus.zip")
 
-if __name__ == "__main__":
+PLUGIN = os.path.join(ROOT, "plugin")
+OUT_PLUGIN = os.path.join(ROOT, "site", "tunnikontroll-plugin.zip")
+
+
+def pack(src, out, prefix):
     n = 0
-    with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
-        for d, dirs, files in os.walk(SRC):
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for d, dirs, files in os.walk(src):
             dirs[:] = sorted(x for x in dirs if x != "__pycache__")
             for f in sorted(files):
                 if f.endswith(".pyc") or f == ".DS_Store":
                     continue
                 p = os.path.join(d, f)
-                z.write(p, os.path.join("tunnikontroll", os.path.relpath(p, SRC)).replace(os.sep, "/"))
+                z.write(p, os.path.join(prefix, os.path.relpath(p, src)).replace(os.sep, "/"))
                 n += 1
-    print("%s: %d files, %d kB" % (os.path.relpath(OUT, ROOT), n, os.path.getsize(OUT) // 1024))
+    print("%s: %d files, %d kB" % (os.path.relpath(out, ROOT), n, os.path.getsize(out) // 1024))
+
+
+if __name__ == "__main__":
+    pack(SRC, OUT, "tunnikontroll")          # the skill alone: claude.ai "Upload skill", ChatGPT Skills
+    pack(PLUGIN, OUT_PLUGIN, "")             # the plugin, plugin.json at the top: ChatGPT/Codex plugin upload

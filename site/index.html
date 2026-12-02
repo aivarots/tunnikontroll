@@ -70,15 +70,23 @@ footer{margin-top:56px;color:var(--mute);font-size:15px;border-top:1px solid var
       vestlusesse „Tee tunnikontroll: …“.</p>
   </div>
   <div class="card">
-    <h3>ChatGPT</h3>
-    <p>Kui sinu ChatGPT-s on oskuste (Skills) menüü, laadi sinna sama zip-fail. Kui ei ole, tee
-      <b>oma GPT</b> (Explore GPTs → Create): Instructions väljale kleebi faili <code>SKILL.md</code> sisu, Knowledge alla
-      lae zip-failist kaust <code>references</code> (kõik failid) ja <code>scripts/kontrolli.py</code>, ning lülita sisse
-      „Code Interpreter &amp; Data Analysis“.</p>
+    <h3>ChatGPT — kogu kooli jaoks (kooli ChatGPT Edu / Business)</h3>
+    <p>Kooli ChatGPT administraator lisab pistikprogrammi korra kõigile: Admin → Plugins → Add → <b>Import marketplace</b>,
+      Source: <code>https://github.com/aivarots/tunnikontroll</code>, kinnitab GitHubi ühenduse. Pärast seda leiavad õpetajad
+      „Tunnikontrolli“ pistikprogrammide alt ja uuendused tulevad GitHubist ise.</p>
   </div>
   <div class="card">
-    <h3>Claude Code</h3>
-    <p>Paki zip lahti kausta <code>~/.claude/skills/</code> (nii et tekib <code>~/.claude/skills/tunnikontroll/SKILL.md</code>).</p>
+    <h3>ChatGPT — oma kontol</h3>
+    <p>Laadi alla <a href="tunnikontroll-plugin.zip">tunnikontroll-plugin.zip</a> ja lisa see ChatGPT-s pistikprogrammina
+      (Plugins → Personal → Add → laadi zip üles). Kui sinu kontol pistikprogramme ei ole, tee <b>projekt</b>: paki
+      <a href="tunnikontroll-oskus.zip">tunnikontroll-oskus.zip</a> lahti, kleebi faili <code>SKILL.md</code> sisu projekti
+      juhistesse ja lae ülejäänud failid projekti failideks. Kirjuta projekti vestlusesse „Tee tunnikontroll: …“.</p>
+  </div>
+  <div class="card">
+    <h3>Claude Code ja Codex</h3>
+    <p>Claude Code: <code>/plugin marketplace add aivarots/tunnikontroll</code>, siis
+      <code>/plugin install tunnikontroll@tunnikontroll</code>. Codex: <code>codex plugin marketplace add aivarots/tunnikontroll</code>,
+      siis <code>codex plugin add tunnikontroll@tunnikontroll</code>.</p>
   </div>
 
   <h2>Andmed ja privaatsus</h2>

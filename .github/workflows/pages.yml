@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check the sample quiz
-        run: python skill/tunnikontroll/scripts/kontrolli.py site/naidis/tekstulesanded.json
+        run: python plugin/skills/tunnikontroll/scripts/kontrolli.py site/naidis/tekstulesanded.json
       - name: Pack the skill
         run: python tools/paki_oskus.py
       - uses: actions/configure-pages@v5
