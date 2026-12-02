@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<title>Tunnikontroll</title>
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bad" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.87l-5.5 2.88 1.05-6.12L3.1 9.3l6.15-.9z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="net" id="net" hidden><div class="spin"></div><span id="netText">Ühendan õpetaja arvutiga…</span></div>
+<main>
+  <section id="start">
+    <div class="hero">
+      <div class="tile">x²</div>
+      <div class="eyebrow">Tunnikontroll</div>
+      <h1 id="title">Tunnikontroll</h1>
+      <p class="meta" id="meta">Ühendan õpetaja arvutiga…</p>
+    </div>
+    <div id="codeBox" class="group" hidden>
+      <label class="field"><span>Tunnikontrolli kood (ekraanil QR-koodi all)</span>
+        <input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="12"></label>
+    </div>
+    <div id="who" class="group">
+      <label class="field"><span>Ees- ja perekonnanimi · näeb ainult õpetaja</span>
+        <input id="name" autocomplete="name" autocapitalize="words" maxlength="60"></label>
+      <label class="field"><span>Hüüdnimi · näevad kõik tabelis</span>
+        <input id="nick" autocomplete="off" maxlength="20"></label>
+    </div>
+    <p class="foot">Õige vastus annab 100 punkti, kiirus kuni 50 lisaks.</p>
+    <p class="foot">Kui lahkud mängu ajal lehelt või vahetad äppi, näeb õpetaja seda.</p>
+    <p class="err" id="startErr" hidden></p>
+    <div class="spacer"></div>
+    <button class="primary" id="go" disabled>Alusta</button>
+  </section>
+
+  <section id="game" hidden>
+    <div class="top">
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 58 58"><circle class="bgc" cx="29" cy="29" r="25"/><circle class="fgc" id="arc" cx="29" cy="29" r="25"/></svg>
+        <b id="clock">5:00</b>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div class="pts"><small>Punktid</small><b id="score">0</b></div>
+    </div>
+    <div class="qcard"><div class="qnum" id="qnum"></div><div class="qtext" id="q"></div></div>
+    <p class="away" id="away" hidden></p>
+    <div class="opts" id="opts"></div>
+    <div class="pad"></div>
+  </section>
+
+  <section id="end" hidden>
+    <div class="result">
+      <div class="badge"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></div>
+      <h1 id="endTitle">Valmis!</h1>
+      <div class="big" id="endScore">0</div><small>punkti</small>
+      <div class="chips"><span class="chip" id="chipOk"></span><span class="chip" id="chipNick"></span></div>
+    </div>
+    <div class="status ok" id="status"><i><svg viewBox="0 0 24 24"><use href="#i-ok"/></svg></i>
+      <div><b>Tulemus on õpetaja arvutis</b><span>Võid tunnist lahkuda, kui õpetaja lubab.</span></div></div>
+    <p class="rwait" id="rwait" hidden></p>
+    <div class="review" id="review" hidden><h2>Vastused ja selgitused</h2><div id="rlist"></div></div>
+  </section>
+</main>
+
+<div class="sheet" id="sheet"><div>
+  <div class="verdict"><i id="vIcon"></i><span id="vText"></span><em id="vPts"></em></div>
+  <p class="why" id="why" hidden></p>
+  <button class="primary" id="next">Jätka</button>
+</div></div>
+
+<script src="js/config.js"></script>
+<script src="js/peerjs.min.js"></script>
+<script src="js/tk.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const C = 2 * Math.PI * 25;
+let code = location.hash.replace(/^#/, "").trim().toLowerCase();
+let S;                         // this phone's state for this room, kept in localStorage (survives a reload)
+let peer, conn, offset = 0, info = null, tick, waiting = false, qStart = 0, hiddenAt = null;
+
+const KEY = () => "tk-m-" + code;
+const save = () => TK.store.set(KEY(), S);
+const deadline = () => (S.until || 0) - offset;          // host clock → phone clock
+const icon = id => '<svg viewBox="0 0 24 24"><use href="#' + id + '"/></svg>';
+
+function net(on, text) { $("net").hidden = !on; if (text) $("netText").textContent = text; }
+function send(m) { if (conn && conn.open) { conn.send(m); return true; } return false; }
+
+// ---------- connection ----------
+function connect() {
+  if (!peer || peer.destroyed) {
+    peer = new Peer(TK.peerOptions());
+    peer.on("open", dial);
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    peer.on("error", e => {
+      if (e.type === "peer-unavailable") {
+        net(true, "Õpetaja arvutit ei leitud. Kontrolli koodi või oota, kuni õpetaja lehe avab.");
+        setTimeout(dial, 3000);
+      } else if (["network", "server-error", "socket-error", "socket-closed"].includes(e.type)) {
+        net(true, "Internet katkes. Ühendan uuesti…");
+        setTimeout(() => { if (peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (err) {} } }, 2000);
+      }
+    });
+  } else if (peer.open) dial();
+}
+function dial() {
+  if (conn && conn.open) return;
+  if (!peer.open) return;
+  conn = peer.connect(TK.prefix + code, {reliable: true});
+  const c = conn;
+  const t = setTimeout(() => { if (!c.open) { try { c.close(); } catch (e) {} retry(); } }, 8000);
+  c.on("open", () => { clearTimeout(t); net(false); c.send({t: "hello", cid: S.cid, v: TK.version}); });
+  c.on("data", onData);
+  c.on("close", () => { if (conn === c) retry(); });
+  c.on("error", () => { if (conn === c) retry(); });
+}
+let retryT;
+function retry() {
+  clearTimeout(retryT);
+  net(true, "Ühendus katkes. Ühendan uuesti…");
+  retryT = setTimeout(() => { conn = null; connect(); }, 2000);
+}
+
+function onData(m) {
+  if (!m || typeof m !== "object") return;
+  if (m.now) offset = m.now - Date.now();
+  switch (m.t) {
+    case "state":
+      info = m; S.until = m.until || 0;
+      $("title").textContent = m.title;
+      if (m.player) adopt(m.player);
+      else if (!S.questions) lobby();
+      save();
+      break;
+    case "open": S.until = m.until; save(); if (!S.questions) lobby(); else clock(); break;
+    case "closed": S.until = m.until; save(); if (S.questions && !S.done) finish(true); lobby(); break;
+    case "game": adopt(m.player); break;
+    case "res": result(m); break;
+    case "review": S.review = m.items; save(); if (S.done) showReview(); break;
+    case "error": $("startErr").hidden = false; $("startErr").textContent = m.msg; $("go").disabled = false; break;
+  }
+}
+
+// ---------- start screen ----------
+function lobby() {
+  if (S.questions) return;
+  const left = deadline() - Date.now(), meta = info ? info.n + " küsimust · " + info.minutes + " minutit" : "";
+  if (!info) $("meta").textContent = "Ühendan õpetaja arvutiga…";
+  else if (info.phase === "closed" || (S.until && left <= 0)) $("meta").textContent = "Tunnikontroll on suletud.";
+  else if (S.until && left > 0) $("meta").textContent = meta + " · avatud, sulgub " + TK.mmss(left);
+  else $("meta").textContent = meta + " · oota, kuni õpetaja tunnikontrolli avab.";
+  check();
+}
+const filled = () => $("name").value.trim().length >= 3 && $("nick").value.trim().length >= 2;
+const isOpen = () => info && S.until && deadline() > Date.now() + 3000;
+function check() { $("go").disabled = !(filled() && isOpen() && conn && conn.open); }
+
+function begin() {
+  S.name = $("name").value.trim(); S.nick = $("nick").value.trim();
+  TK.store.set("tk-me", {name: S.name, nick: S.nick});
+  save();
+  $("go").disabled = true; $("startErr").hidden = true;
+  send({t: "join", cid: S.cid, name: S.name, nick: S.nick});
+}
+
+// The host's record of this player, sent on join and on every reconnect: the host is the source of truth.
+function adopt(p) {
+  Object.assign(S, {name: p.name, nick: p.nick, questions: p.questions, k: p.k, marks: p.marks,
+                    score: p.score, correct: p.correct, done: p.done, until: p.until || S.until});
+  if (p.review) S.review = p.review;
+  save();
+  if (S.done) return showEnd();
+  if (S.k >= S.questions.length) return finish(false);
+  $("start").hidden = true; $("game").hidden = false;
+  $("steps").innerHTML = S.questions.map((_, i) => '<span class="step ' + (S.marks[i] || "") + '"></span>').join("");
+  $("score").textContent = S.score;
+  clearInterval(tick); tick = setInterval(clock, 250); clock();
+  // after a reconnect the host's record decides which question is next; a feedback sheet on screen stays
+  waiting = false;
+  if (!$("sheet").classList.contains("show")) show();
+}
+
+// ---------- game ----------
+function clock() {
+  if (!S.questions || S.done) return;
+  const total = (info ? info.minutes : 5) * 60000, left = Math.max(0, deadline() - Date.now());
+  const s = Math.ceil(left / 1000);
+  $("clock").textContent = TK.mmss(left);
+  $("arc").style.strokeDasharray = C;
+  $("arc").style.strokeDashoffset = C * (1 - Math.min(1, left / total));
+  $("ring").classList.toggle("warn", s <= 60 && s > 30);
+  $("ring").classList.toggle("low", s <= 30);
+  if (left <= 0) finish(true);
+}
+
+function show() {
+  const q = S.questions[S.k];
+  [...$("steps").children].forEach((d, i) => d.classList.toggle("now", i === S.k));
+  $("qnum").textContent = "Küsimus " + (S.k + 1) + " / " + S.questions.length;
+  $("q").textContent = q.q;
+  $("sheet").classList.remove("show");
+  $("opts").innerHTML = "";
+  q.options.forEach((txt, i) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.dataset.i = i;
+    b.innerHTML = '<span class="key">' + "ABCD"[i] + '</span><span class="txt"></span><span class="mark"></span>';
+    b.querySelector(".txt").textContent = txt;
+    b.onclick = () => answer(i);
+    $("opts").appendChild(b);
+  });
+  window.scrollTo({top: 0});
+  qStart = Date.now();
+}
+
+function answer(i) {
+  if (S.done || waiting) return;
+  if (!send({t: "ans", cid: S.cid, k: S.k, pick: i, ms: Date.now() - qStart})) { retry(); return; }
+  waiting = true;
+  [...$("opts").children].forEach(b => { b.onclick = null; if (+b.dataset.i !== i) b.classList.add("is-dim"); });
+}
+
+function result(m) {
+  waiting = false;
+  if (m.late) return finish(true);
+  if (m.k !== S.k) return;                                     // an old reply after a reconnect
+  S.score = m.score; S.correct = m.correct;
+  S.marks[S.k] = m.ok ? "ok" : "bad"; S.k++;
+  save();
+  $("score").textContent = S.score;
+  if (m.ok) { $("score").classList.remove("bump"); void $("score").offsetWidth; $("score").classList.add("bump"); }
+  [...$("opts").children].forEach(b => {
+    const i = +b.dataset.i;
+    b.classList.remove("is-dim");
+    if (i === m.right) { b.classList.add("is-ok"); b.querySelector(".mark").innerHTML = icon("i-ok"); if (m.ok) b.classList.add("picked"); }
+    else if (i === m.pick) { b.classList.add("is-bad"); b.querySelector(".mark").innerHTML = icon("i-bad"); }
+    else b.classList.add("is-dim");
+  });
+  const st = $("steps").children[S.k - 1];
+  st.classList.remove("now"); st.classList.add(m.ok ? "ok" : "bad");
+  if (navigator.vibrate) navigator.vibrate(m.ok ? 15 : [30, 40, 30]);
+  const sh = $("sheet");
+  sh.className = "sheet " + (m.ok ? "ok" : "bad");
+  $("vIcon").innerHTML = icon(m.ok ? "i-ok" : "i-bad");
+  $("vText").textContent = m.ok ? "Õige!" : "Vale";
+  $("vPts").textContent = m.ok ? "+" + m.gained : "";
+  const why = m.ok ? "" : (m.why || "Õige vastus on rohelisega.");
+  $("why").hidden = !why; $("why").textContent = why;
+  $("next").textContent = S.k < S.questions.length ? "Jätka" : "Vaata tulemust";
+  requestAnimationFrame(() => { if (!S.done) sh.classList.add("show"); });
+}
+
+function next() { $("sheet").classList.remove("show"); if (S.k < S.questions.length) show(); else finish(false); }
+
+function finish(timeout) {
+  if (S.done) return;
+  if (hiddenAt) { S.awayMs = (S.awayMs || 0) + Date.now() - hiddenAt; hiddenAt = null; reportAway(); }
+  S.done = true; S.timeout = timeout; save();
+  clearInterval(tick);
+  send({t: "done", cid: S.cid, timeout});
+  showEnd();
+}
+
+function showEnd() {
+  $("start").hidden = true; $("game").hidden = true; $("end").hidden = false; $("sheet").classList.remove("show");
+  $("endTitle").textContent = S.timeout ? "Aeg sai läbi" : "Valmis!";
+  $("endScore").textContent = S.score || 0;
+  $("chipOk").textContent = (S.correct || 0) + " / " + S.questions.length + " õiget";
+  $("chipNick").textContent = S.nick;
+  showReview();
+}
+
+// Answers and explanations only after the shared deadline: a student who finishes early cannot pass them on.
+let reviewTick;
+function showReview() {
+  clearInterval(reviewTick);
+  if (S.review) { $("rwait").hidden = true; renderReview(S.review); return; }
+  const step = () => {
+    const left = deadline() - Date.now();
+    $("rwait").hidden = false;
+    $("rwait").textContent = left > 0 ? "Kõik vastused ja selgitused ilmuvad siia, kui aeg on läbi (" + TK.mmss(left) + ")."
+                                      : "Ootan vastuseid õpetaja arvutist…";
+    if (S.review) { clearInterval(reviewTick); $("rwait").hidden = true; renderReview(S.review); }
+  };
+  step(); reviewTick = setInterval(step, 1000);
+}
+function renderReview(items) {
+  const list = $("rlist"); list.innerHTML = "";
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const line = (cls, label, text) => { const d = el("div", "ra " + cls); d.append(el("b", null, label), el("span", null, text)); return d; };
+  items.forEach((it, k) => {
+    const c = el("div", "rv");
+    c.append(el("div", "qnum", "Küsimus " + (k + 1)), el("div", "rq", it.q));
+    if (it.picked == null) c.append(line("none", "Vastamata", ""));
+    else c.append(line(it.picked === it.right ? "ok" : "bad", it.picked === it.right ? "✓ Sinu vastus:" : "✗ Sinu vastus:", it.picked));
+    if (it.picked !== it.right) c.append(line("ok", "Õige vastus:", it.right));
+    if (it.why) c.append(el("p", "why", it.why));
+    if (it.explain) c.append(el("p", "rx", it.explain));
+    list.append(c);
+  });
+  $("review").hidden = false;
+}
+
+// ---------- leaving the page (screenshot → chatbot): counted, shown to the student and the teacher ----------
+function reportAway() { send({t: "away", cid: S.cid, away: S.away || 0, awaySec: Math.round((S.awayMs || 0) / 1000)}); }
+function showAway() { $("away").hidden = !S.away; $("away").textContent = "Lahkusid lehelt " + S.away + "×. Õpetaja näeb seda."; }
+document.addEventListener("visibilitychange", () => {
+  if (!S || !S.questions || S.done) return;
+  if (document.visibilityState === "hidden") {
+    if (hiddenAt) return;
+    hiddenAt = Date.now(); S.away = (S.away || 0) + 1; save();
+  } else if (hiddenAt) {
+    S.awayMs = (S.awayMs || 0) + Date.now() - hiddenAt; hiddenAt = null; save();
+    showAway(); reportAway(); clock();
+    if (!conn || !conn.open) retry();
+  }
+});
+
+// ---------- boot ----------
+function boot() {
+  S = TK.store.get(KEY()) || {cid: TK.newId()};
+  save();
+  const me = TK.store.get("tk-me") || {};
+  $("name").value = S.name || me.name || ""; $("nick").value = S.nick || me.nick || "";
+  $("name").oninput = $("nick").oninput = check;
+  $("go").onclick = begin; $("next").onclick = next;
+  if (S.done && S.questions) showEnd();
+  showAway();
+  connect();
+  setInterval(() => { if (!S.questions) lobby(); }, 1000);
+}
+
+if (/^[a-z0-9]{4,12}$/.test(code)) boot();
+else {
+  $("meta").textContent = "Sisesta ekraanil olev kood.";
+  $("codeBox").hidden = false; $("who").hidden = true; $("go").disabled = false; $("go").textContent = "Edasi";
+  $("go").onclick = () => {
+    const c = $("code").value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (c.length >= 4) { location.hash = c; location.reload(); }
+  };
+}
+</script>
+</body>
+</html>

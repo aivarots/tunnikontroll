@@ -1,0 +1,41 @@
+# Tunnikontroll
+
+Viieminutiline lõpuviktoriin matemaatikatunni lõpus, õpilaste telefonides — kasutamiseks igale
+matemaatikaõpetajale Eestis.
+
+- **Õpetaja ütleb AI-le teema** („Tee tunnikontroll: protsendi leidmine, 6. klass“). AI oskus
+  (`skill/tunnikontroll/`) leiab riiklikust õppekavast õpitulemuse, kirjutab 6 küsimust kolmes versioonis
+  (iga vale vastus on tüüpiline viga koos selgitusega), kontrollib arvutused koodiga ja annab ühe JSON-faili.
+- **Õpetaja avab faili** lehel https://aivarots.github.io/tunnikontroll/opetaja.html, projektoril on QR-kood,
+  kell ja edetabel.
+- **Õpilased skaneerivad** ja mängivad; pärast tähtaega näeb igaüks oma vastuseid koos selgitustega.
+- **Õpetaja salvestab Exceli**: tulemused, vastused küsimuste kaupa, vigade ülevaade.
+
+Serverit ei ole. Telefonid ühenduvad otse õpetaja brauseriaknaga (WebRTC, PeerJS); õpilaste nimed ja
+vastused ei lähe kuhugi mujale. Avaleht: https://aivarots.github.io/tunnikontroll/
+
+## Ehitus (for developers)
+
+| Path | What |
+|---|---|
+| `site/` | The static site, published to GitHub Pages by `.github/workflows/pages.yml`. |
+| `site/opetaja.html` | Teacher page = the host. Loads the quiz file, opens a PeerJS peer `tunnikontroll-<code>`, shows the QR, runs the shared clock, grades every answer, keeps the leaderboard, builds the Excel file (`TK.xlsx`, no library). Room state in `localStorage` for 12 h so a reload loses nothing. |
+| `site/m.html` | Student game. Connects to the teacher's peer, gets its own questions (version, question and option order chosen by the host), sends each pick, receives the verdict. Never receives which option is right before answering. Reload resumes; the host's record wins. |
+| `site/js/tk.js` | Shared helpers: room codes, PeerJS options, quiz-file check, xlsx writer. |
+| `site/js/config.js` | Optional TURN servers for networks that block direct WebRTC. |
+| `site/js/peerjs.min.js`, `qrcode.js` | Vendored: PeerJS 1.5.5 (MIT), qrcode-generator 1.4.4 (MIT). |
+| `site/naidis/` | Sample quiz. |
+| `skill/tunnikontroll/` | The Agent Skill (Claude, ChatGPT, Claude Code): `SKILL.md`, `references/` (question rules, file format, the national curricula verbatim), `scripts/kontrolli.py` (format + typography check). |
+| `tools/paki_oskus.py` | Packs the skill into `site/tunnikontroll-oskus.zip` (also done by the Pages workflow). |
+
+Message protocol (phone → host): `hello {cid}`, `join {cid, name, nick}`, `ans {cid, k, pick, ms}`,
+`away {cid, away, awaySec}`, `done {cid, timeout}`. Host → phone: `state`, `game`, `res`, `open`,
+`closed`, `review`, `error`; every message carries the host's `now` so phones follow the host clock.
+
+Scoring: right answer 100 points + up to 50 for speed (−2 per second). One game per name per room.
+
+Origin: built from the tunnikontroll used in a gymnasium maths course (G1D, Matemaatika 1–2, 2026),
+which saved results to a Google Sheet; this version needs no account and no server.
+
+Local test: `python -m http.server -d site 8765`, open `http://127.0.0.1:8765/opetaja.html`, and
+`m.html#<code>` in another browser profile.

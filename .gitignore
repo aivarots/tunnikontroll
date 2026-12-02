@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+site/tunnikontroll-oskus.zip
+*.xlsx
+.impeccable/

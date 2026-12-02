@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tunnikontroll — õpetaja</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--ink2:#3a3a3c;--mute:#6e6e73;--hair:rgba(60,60,67,.18);--fill:rgba(120,120,128,.12);
+  --accent:#087e83;--ok:#248a3d;--ok-soft:#e6f4ea;--warn:#c93400;--bad:#d70015;--bad-soft:#fde8ea;
+  --gold:#d4a017;--silver:#9a9aa1;--bronze:#b0703c;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.07);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --round:"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.4}
+[hidden]{display:none!important}
+button{font:600 16px/1 var(--font);border:0;border-radius:12px;padding:.85em 1.3em;cursor:pointer;background:var(--accent);color:#fff}
+button.ghost{background:var(--fill);color:#05595c}
+button.danger{background:var(--bad-soft);color:var(--bad)}
+button:disabled{opacity:.4;cursor:default}
+a{color:var(--accent)}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+
+/* ---------- setup ---------- */
+#setup{max-width:860px;margin:0 auto;padding:40px 20px 60px}
+#setup h1{font-size:34px;letter-spacing:-.02em;margin:4px 0 6px}
+#setup .lead{color:var(--mute);font-size:17px;margin-bottom:24px}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:22px 24px;margin-bottom:16px}
+.card h2{font-size:19px;margin-bottom:10px}
+.drop{border:2px dashed var(--hair);border-radius:16px;padding:26px;text-align:center;color:var(--mute);cursor:pointer;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--accent);background:rgba(8,126,131,.06)}
+.drop b{color:var(--ink)}
+textarea{width:100%;min-height:110px;margin-top:12px;font:13px/1.4 ui-monospace,Consolas,monospace;border:1.5px solid var(--hair);border-radius:12px;padding:10px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.problems{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:12px 16px;margin-top:12px;font-size:15px}
+.problems li{margin-left:18px}
+.sum dt{font-size:13px;color:var(--mute);margin-top:10px}
+.sum dd{font-size:16px}
+.sum ul{margin-left:20px}
+label.min{display:flex;align-items:center;gap:8px;font-size:16px}
+label.min input{width:4.5em;font:inherit;padding:.5em .6em;border:1.5px solid var(--hair);border-radius:10px}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+.akey{margin-top:10px}
+.akey section{border-top:1px solid var(--hair);padding:12px 0}
+.akey h3{font-size:15px;color:var(--mute);margin-bottom:4px}
+.akey .v{margin:6px 0 0 0}
+.akey .v p{margin:2px 0}
+.akey .right{color:var(--ok);font-weight:600}
+.akey .wrong{color:var(--ink2)}
+.akey .wrong i{color:var(--mute);font-style:normal}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+
+/* ---------- room (projector) ---------- */
+#room{display:grid;grid-template-columns:minmax(380px,34%) 1fr;gap:2.4vw;padding:2.4vw;min-height:100vh}
+@media (max-width:800px){#room{grid-template-columns:1fr;padding:16px;gap:20px}}
+.join{background:var(--card);border-radius:28px;box-shadow:var(--shadow);padding:2vh 2vw;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:1.4vh;min-height:0}
+.join h1{font-size:clamp(26px,2.4vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:.4vh}
+#qr{width:min(25vw,52vh);aspect-ratio:1}
+#qr svg{width:100%;height:100%;display:block}
+.scan{font-size:clamp(18px,1.6vw,30px);color:var(--mute)}
+.scan b{color:var(--ink)}
+.codeline{font-size:clamp(15px,1.15vw,22px);color:var(--mute)}
+.codeline b{font:700 1.35em/1 var(--round);letter-spacing:.12em;color:var(--ink)}
+.timer{display:flex;align-items:center;gap:1.2vw}
+.ring{position:relative;width:clamp(80px,12vh,140px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}
+.ring .bgc{stroke:var(--fill)}
+.ring .fgc{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.ring.warn .fgc{stroke:var(--warn)}.ring.low .fgc{stroke:var(--bad)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(22px,1.9vw,36px)/1 var(--round);font-variant-numeric:tabular-nums}
+.ring.low b{color:var(--bad)}
+.ctl{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ctl button{font-size:clamp(16px,1.2vw,22px)}
+.hint{font-size:clamp(14px,1.05vw,20px);color:var(--mute);font-weight:500}
+.peerstate{font-size:13px;color:var(--mute)}
+.peerstate.bad{color:var(--bad);font-weight:600}
+.board{display:flex;flex-direction:column;min-height:0}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:2vh;flex-wrap:wrap}
+.head h2{font-size:clamp(28px,2.6vw,48px);font-weight:700;letter-spacing:-.02em}
+.count{font-size:clamp(18px,1.5vw,28px);color:var(--mute);font-weight:500}
+.count b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2vh}
+ol.lb{list-style:none;padding:0;display:flex;flex-direction:column;gap:1.1vh}
+ol.lb li{display:flex;align-items:center;gap:1.4vw;background:var(--card);border-radius:20px;box-shadow:var(--shadow);
+  padding:1.5vh 1.6vw;font-size:clamp(22px,2vw,38px);font-weight:600;animation:in .4s both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.r{flex:none;width:2.1em;height:2.1em;border-radius:50%;display:grid;place-items:center;font:700 .62em/1 var(--round);background:var(--fill);color:var(--mute)}
+ol.lb li:nth-child(1) .r{background:var(--gold);color:#fff}
+ol.lb li:nth-child(2) .r{background:var(--silver);color:#fff}
+ol.lb li:nth-child(3) .r{background:var(--bronze);color:#fff}
+.n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s{font:700 1em/1 var(--round);font-variant-numeric:tabular-nums;color:var(--accent)}
+.c{font-size:.6em;color:var(--mute);font-weight:500;min-width:3.6em;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:.5em 1em;font-size:clamp(18px,1.4vw,26px);font-weight:600;animation:in .4s both}
+.empty{color:var(--mute);font-size:clamp(18px,1.5vw,28px);padding:4vh 0}
+.report{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:20px 24px;margin-bottom:2vh}
+.report h3{font-size:clamp(18px,1.4vw,26px);margin-bottom:8px}
+.report table{width:100%;border-collapse:collapse;font-size:clamp(15px,1.1vw,20px)}
+.report td,.report th{text-align:left;padding:8px 10px 8px 0;border-top:1px solid var(--hair);vertical-align:top}
+.report th{font-size:.8em;color:var(--mute);font-weight:600;border-top:0}
+.report .pct{font:700 1.1em/1 var(--round);font-variant-numeric:tabular-nums;white-space:nowrap}
+.report .hi{color:var(--bad)}
+.report small{display:block;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<!-- ===================== 1. load the quiz ===================== -->
+<div id="setup">
+  <div class="eyebrow">Tunnikontroll · õpetajale</div>
+  <h1>Ava tunnikontroll</h1>
+  <p class="lead">Laadi siia AI tehtud tunnikontrolli fail. Õpilased skaneerivad QR-koodi, tulemused tulevad ainult sellesse
+    brauseriaknasse ja lõpus salvestad need Exceli failina oma arvutisse. Serverit ei ole.</p>
+
+  <div class="card">
+    <h2>1. Tunnikontrolli fail</h2>
+    <div class="drop" id="drop"><b>Lohista fail siia</b> või klõpsa ja vali fail (.json)</div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <details><summary>…või kleebi faili sisu</summary>
+      <textarea id="paste" placeholder='{"format": "tunnikontroll/1", …}' spellcheck="false"></textarea>
+      <div class="row"><button class="ghost" id="usePaste">Kasuta kleebitud teksti</button></div>
+    </details>
+    <div class="problems" id="problems" hidden></div>
+  </div>
+
+  <div class="card" id="summary" hidden>
+    <h2>2. Kontrolli ja alusta</h2>
+    <dl class="sum" id="sum"></dl>
+    <details><summary>Näita kõiki küsimusi koos vastustega (ainult õpetajale)</summary><div class="akey" id="akey"></div></details>
+    <div class="row">
+      <label class="min">Aega <input type="number" id="minutes" min="1" max="20" value="5"> minutit</label>
+      <button id="create">Näita QR-koodi</button>
+    </div>
+    <p class="note">QR-koodi näitamine ei käivita veel kella: kell hakkab käima, kui vajutad „Ava tunnikontroll“.</p>
+  </div>
+
+  <p class="note">Hoia see aken projektoril lahti, kuni tunnikontroll on läbi ja Excel salvestatud. Kui aken kogemata
+    sulgub, ava sama leht samas brauseris uuesti: tulemused on brauseri mälus alles (12 tundi).</p>
+</div>
+
+<!-- ===================== 2. projector ===================== -->
+<div id="room" hidden>
+  <section class="join">
+    <div><div class="eyebrow">Tunnikontroll</div><h1 id="title">Tunnikontroll</h1></div>
+    <div id="qr" aria-label="QR-kood"></div>
+    <p class="scan"><b>Skaneeri telefoniga</b> · <span id="mins">5</span> minutit</p>
+    <p class="codeline">või ava <span id="host"></span> ja sisesta kood <b id="codeText"></b></p>
+    <div class="timer">
+      <div class="ring" id="ring" hidden>
+        <svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="44"/><circle class="fgc" id="arc" cx="50" cy="50" r="44"/></svg>
+        <b id="clock">5:00</b>
+      </div>
+      <div class="ctl">
+        <button id="open">Ava tunnikontroll</button>
+        <button class="ghost" id="stop" hidden>Lõpeta kohe</button>
+        <span class="hint" id="hint"></span>
+        <span class="peerstate" id="peerstate">Ühendan…</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="head"><h2 id="boardTitle">Ootan õpilasi</h2><span class="count" id="count"></span></div>
+    <div class="tools" id="tools" hidden>
+      <button id="xlsx">Salvesta Excel</button>
+      <button class="ghost" id="showReport">Vigade ülevaade</button>
+      <button class="ghost" id="tryIt">Proovi ise telefonis</button>
+      <button class="danger" id="newQuiz">Uus tunnikontroll</button>
+    </div>
+    <div class="report" id="report" hidden></div>
+    <div id="lobby" class="chips"></div>
+    <ol class="lb" id="list"></ol>
+    <p class="empty" id="empty" hidden>Keegi pole veel lõpetanud.</p>
+  </section>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/peerjs.min.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/tk.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const SKEY = "tk-host", KEEP = 12 * 3600 * 1000, GRACE = 3000;
+let R = null;              // the room: quiz, clock, players — saved in this browser's localStorage only
+let peer, conns = {}, tick, closing = false;
+const save = () => TK.store.set(SKEY, R);
+
+// ======================= setup =======================
+function loadText(text) {
+  let z, p;
+  try { z = JSON.parse(text); } catch (e) { p = ["See ei ole JSON-fail. Palu AI-l anda tunnikontroll JSON-failina."]; }
+  if (!p) p = TK.checkQuiz(z);
+  $("problems").hidden = !p.length;
+  $("problems").innerHTML = p.length ? "<b>Faili ei saa kasutada:</b><ul>" + p.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "";
+  if (p.length) { $("summary").hidden = true; return; }
+  window.QUIZ = z;
+  const goals = z.goals || [];
+  $("sum").innerHTML =
+    "<dt>Pealkiri</dt><dd>" + esc(z.title) + "</dd>" +
+    (z.level ? "<dt>Tase</dt><dd>" + esc(z.level) + "</dd>" : "") +
+    (z.curriculum ? "<dt>Õppekava</dt><dd>" + esc(z.curriculum) + "</dd>" : "") +
+    (goals.length ? "<dt>Eesmärgid</dt><dd><ul>" + goals.map(g => "<li>" + esc(g) + "</li>").join("") + "</ul></dd>" : "") +
+    "<dt>Küsimusi</dt><dd>" + z.questions.length + " (igal " +
+      [...new Set(z.questions.map(q => q.variants.length))].join("–") + " versiooni, õpilased saavad erinevad numbrid)</dd>";
+  $("akey").innerHTML = z.questions.map((q, i) =>
+    "<section><h3>Küsimus " + (i + 1) + (q.goal != null && goals[q.goal] ? " · " + esc(goals[q.goal]) : "") + "</h3>" +
+    q.variants.map((v, j) => '<div class="v"><p><b>' + (j + 1) + ".</b> " + esc(v.q) + '</p><p class="right">✓ ' + esc(v.options[0]) + "</p>" +
+      v.options.slice(1).map((o, k) => '<p class="wrong">✗ ' + esc(o) + (v.why[k + 1] ? " <i>— " + esc(v.why[k + 1]) + "</i>" : "") + "</p>").join("") +
+      (v.explain ? '<p class="wrong"><i>' + esc(v.explain) + "</i></p>" : "") + "</div>").join("") + "</section>").join("");
+  $("minutes").value = Math.max(1, Math.min(20, Number(z.minutes) || 5));
+  $("summary").hidden = false;
+  $("summary").scrollIntoView({behavior: "smooth"});
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c])); }
+function readFile(f) { if (!f) return; const r = new FileReader(); r.onload = () => loadText(String(r.result).replace(/^﻿/, "")); r.readAsText(f, "utf-8"); }
+
+$("drop").onclick = () => $("file").click();
+$("file").onchange = e => readFile(e.target.files[0]);
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); readFile(e.dataTransfer.files[0]); };
+$("usePaste").onclick = () => loadText($("paste").value);
+$("create").onclick = () => {
+  R = {code: TK.newCode(), quiz: window.QUIZ, minutes: Math.max(1, Math.min(20, Number($("minutes").value) || 5)),
+       until: 0, created: Date.now(), players: {}, cids: {}};
+  save(); enterRoom();
+};
+
+// ======================= room =======================
+function enterRoom() {
+  $("setup").hidden = true; $("room").hidden = false;
+  document.title = R.quiz.title + " — tunnikontroll";
+  $("title").textContent = R.quiz.title;
+  $("mins").textContent = R.minutes;
+  $("codeText").textContent = R.code;
+  $("host").textContent = new URL("m.html", location.href).href.replace(/^https?:\/\//, "");
+  const qr = qrcode(0, "M"); qr.addData(TK.gameUrl(R.code)); qr.make();
+  $("qr").innerHTML = qr.createSvgTag({cellSize: 8, margin: 2, scalable: true});
+  startPeer(0);
+  clearInterval(tick); tick = setInterval(render, 500); render();
+}
+
+function startPeer(attempt) {
+  if (peer && !peer.destroyed) peer.destroy();
+  peer = new Peer(TK.prefix + R.code, TK.peerOptions());
+  peer.on("open", () => peerState(true));
+  peer.on("connection", c => {
+    c.on("data", m => onData(c, m));
+    c.on("close", () => { for (const k in conns) if (conns[k] === c) delete conns[k]; render(); });
+  });
+  peer.on("disconnected", () => { peerState(false); setTimeout(() => { if (!peer.destroyed) { try { peer.reconnect(); } catch (e) {} } }, 1500); });
+  peer.on("error", e => {
+    if (e.type === "unavailable-id") {
+      // The id is still held by this page's previous load (a reload) for a few seconds: wait and retry.
+      peerState(false, "Kood on veel hõivatud, proovin uuesti…");
+      if (attempt < 20) setTimeout(() => startPeer(attempt + 1), 3000);
+      else peerState(false, "Koodi ei saanud tagasi. Alusta uut tunnikontrolli (tulemused salvesta enne Excelisse).");
+    } else if (["network", "server-error", "socket-error", "socket-closed"].includes(e.type)) {
+      peerState(false, "Internet katkes, ühendan uuesti…");
+    }
+  });
+}
+function peerState(ok, text) {
+  $("peerstate").className = "peerstate" + (ok ? "" : " bad");
+  $("peerstate").textContent = ok ? "Valmis: telefonid saavad ühenduda." : (text || "Ühendus katkes, ühendan uuesti…");
+}
+
+// ----- the game rules, all on this side -----
+const phase = () => R.until === 0 ? "wait" : (Date.now() < R.until ? "open" : "closed");
+const nameKey = s => TK.clean(s, 60).toLowerCase().replace(/\s+/g, " ");
+
+function newPlayer(name, nick) {
+  const qs = R.quiz.questions;
+  // question order, one version per question (the neighbour gets other numbers), option order: all random
+  const order = TK.shuffle(qs.map((_, i) => i));
+  const vi = order.map(qi => Math.floor(Math.random() * qs[qi].variants.length));
+  return {name, nick, order, vi,
+          perm: order.map((qi, k) => TK.shuffle(qs[qi].variants[vi[k]].options.map((_, i) => i))),
+          answers: [], score: 0, correct: 0, done: false, timeout: false, away: 0, awaySec: 0,
+          joined: Date.now(), finished: 0};
+}
+const variantOf = (p, k) => R.quiz.questions[p.order[k]].variants[p.vi[k]];
+
+function playerView(p) {
+  return {name: p.name, nick: p.nick, until: R.until, k: p.answers.length, score: p.score, correct: p.correct, done: p.done,
+          marks: p.answers.map(a => a.ok ? "ok" : "bad"),
+          questions: p.order.map((_, k) => { const v = variantOf(p, k); return {q: v.q, options: p.perm[k].map(o => v.options[o])}; }),
+          review: phase() === "closed" ? reviewOf(p) : null};
+}
+function reviewOf(p) {
+  return p.order.map((_, k) => {
+    const v = variantOf(p, k), a = p.answers[k];
+    return {q: v.q, right: v.options[0], picked: a ? v.options[a.orig] : null,
+            why: a && !a.ok ? (v.why[a.orig] || "") : "", explain: v.explain || ""};
+  });
+}
+function stateMsg(cid) {
+  const key = R.cids[cid], p = key && R.players[key];
+  return {t: "state", now: Date.now(), title: R.quiz.title, n: R.quiz.questions.length, minutes: R.minutes,
+          phase: phase(), until: R.until, player: p ? playerView(p) : null};
+}
+
+function onData(c, m) {
+  if (!m || typeof m !== "object" || typeof m.cid !== "string") return;
+  const cid = m.cid.slice(0, 40);
+  conns[cid] = c;
+  const reply = x => { try { c.send(Object.assign({now: Date.now()}, x)); } catch (e) {} };
+  const key = R.cids[cid], p = key && R.players[key];
+  switch (m.t) {
+    case "hello": reply(stateMsg(cid)); break;
+    case "join": {
+      if (p) { reply({t: "game", player: playerView(p)}); break; }
+      if (phase() !== "open" || R.until - Date.now() < GRACE) { reply({t: "error", msg: phase() === "wait" ? "Õpetaja pole tunnikontrolli veel avanud." : "Tunnikontroll on suletud."}); break; }
+      const name = TK.clean(m.name, 60), nick = TK.clean(m.nick, 20), k = nameKey(name);
+      if (name.length < 3 || nick.length < 2) { reply({t: "error", msg: "Kirjuta nimi ja hüüdnimi."}); break; }
+      // The same name again (another phone or a cleared browser) continues that student's game: one game per name.
+      if (!R.players[k]) R.players[k] = newPlayer(name, nick);
+      R.cids[cid] = k; save();
+      reply({t: "game", player: playerView(R.players[k])}); render();
+      break;
+    }
+    case "ans": {
+      if (!p || p.done) break;
+      if (Date.now() > R.until + GRACE) { reply({t: "res", late: true}); break; }
+      const k = Number(m.k), pick = Number(m.pick);
+      if (k !== p.answers.length || !(pick >= 0 && pick < p.perm[k].length)) { reply({t: "game", player: playerView(p)}); break; }
+      const orig = p.perm[k][pick], ok = orig === 0, ms = Math.max(0, Math.min(R.minutes * 60000, Number(m.ms) || 0));
+      const pts = TK.points(ok, ms);
+      p.answers.push({orig, ok, ms, pts});
+      p.score += pts; if (ok) p.correct++;
+      if (p.answers.length === p.order.length) { p.done = true; p.finished = Date.now(); }
+      save();
+      reply({t: "res", k, ok, pick, right: p.perm[k].indexOf(0), gained: pts, score: p.score, correct: p.correct,
+             why: ok ? "" : (variantOf(p, k).why[orig] || "")});
+      render();
+      break;
+    }
+    case "away": if (p) { p.away = Math.max(p.away, Math.min(999, Number(m.away) || 0)); p.awaySec = Math.max(p.awaySec, Math.min(3600, Number(m.awaySec) || 0)); save(); } break;
+    case "done": if (p && !p.done) { p.done = true; p.timeout = !!m.timeout; p.finished = Date.now(); save(); render(); } break;
+  }
+}
+
+function broadcast(fn) { for (const cid in conns) { try { const m = fn(cid); if (m) conns[cid].send(Object.assign({now: Date.now()}, m)); } catch (e) {} } }
+
+$("open").onclick = () => {
+  R.until = Date.now() + R.minutes * 60000; save();
+  broadcast(() => ({t: "open", until: R.until}));
+  render();
+};
+$("stop").onclick = () => {
+  if ($("stop").dataset.sure !== "1") { $("stop").dataset.sure = "1"; $("stop").textContent = "Kindel? Lõpeta"; setTimeout(() => { $("stop").dataset.sure = ""; $("stop").textContent = "Lõpeta kohe"; }, 4000); return; }
+  R.until = Date.now() - 1; save(); render();
+};
+
+function close() {
+  // Everyone still playing is finished by the clock; each phone gets its own answers and explanations.
+  Object.values(R.players).forEach(p => { if (!p.done) { p.done = true; p.timeout = true; p.finished = R.until; } });
+  R.closedSent = true; save();
+  broadcast(cid => ({t: "closed", until: R.until}));
+  broadcast(cid => { const k = R.cids[cid], p = k && R.players[k]; return p ? {t: "review", items: reviewOf(p)} : null; });
+}
+
+// ----- rendering -----
+const C = 2 * Math.PI * 44;
+function render() {
+  const ph = phase(), players = Object.values(R.players);
+  if (ph === "closed" && !R.closedSent) close();
+  $("open").hidden = ph !== "wait"; $("stop").hidden = ph !== "open";
+  $("ring").hidden = ph === "wait";
+  if (ph !== "wait") {
+    const left = Math.max(0, R.until - Date.now()), s = Math.ceil(left / 1000);
+    $("clock").textContent = TK.mmss(left);
+    $("arc").style.strokeDasharray = C; $("arc").style.strokeDashoffset = C * (1 - left / (R.minutes * 60000));
+    $("ring").classList.toggle("warn", s <= 60 && s > 30); $("ring").classList.toggle("low", s <= 30);
+  }
+  const online = Object.keys(conns).length;
+  $("hint").textContent = ph === "wait" ? "Telefone ühendatud: " + online : ph === "open" ? "Kõik telefonid lõpetavad samal hetkel." : "Aeg on läbi.";
+  $("tools").hidden = ph !== "closed";
+  const done = players.filter(p => p.done);
+  $("count").innerHTML = ph === "wait" ? "" : "<b>" + done.length + "</b> / " + players.length + " lõpetanud";
+  if (ph === "wait") {
+    $("boardTitle").textContent = online ? "Telefonid on valmis" : "Ootan õpilasi";
+    $("lobby").innerHTML = ""; $("list").innerHTML = ""; $("empty").hidden = true;
+    return;
+  }
+  $("boardTitle").textContent = ph === "closed" ? "Tulemused" : "Edetabel";
+  // while open: who is still playing (nicknames), and the leaderboard of those who finished
+  $("lobby").innerHTML = ph === "open" ? players.filter(p => !p.done).map(p => "<span>" + esc(p.nick) + "</span>").join("") : "";
+  const top = done.slice().sort((a, b) => b.score - a.score).slice(0, 30);
+  const html = top.map((p, i) => '<li><span class="r">' + (i + 1) + '</span><span class="n">' + esc(p.nick) +
+    '</span><span class="c">' + p.correct + "/" + p.order.length + '</span><span class="s">' + p.score + "</span></li>").join("");
+  if ($("list").dataset.h !== html) { $("list").innerHTML = html; $("list").dataset.h = html; }
+  $("empty").hidden = top.length > 0;
+}
+
+// ----- error overview: which question went wrong most, and which wrong answer (the error behind it) -----
+function stats() {
+  const qs = R.quiz.questions, goals = R.quiz.goals || [];
+  const per = qs.map((q, qi) => ({qi, q, n: 0, wrong: 0, picks: q.variants.map(v => v.options.map(() => 0))}));
+  Object.values(R.players).forEach(p => p.answers.forEach((a, k) => {
+    const s = per[p.order[k]]; s.n++; if (!a.ok) s.wrong++; s.picks[p.vi[k]][a.orig]++;
+  }));
+  per.forEach(s => {
+    let best = null;
+    s.picks.forEach((row, vi) => row.forEach((c, oi) => { if (oi > 0 && c && (!best || c > best.c)) best = {c, vi, oi}; }));
+    s.top = best && {count: best.c, text: s.q.variants[best.vi].options[best.oi], why: s.q.variants[best.vi].why[best.oi] || "", q: s.q.variants[best.vi].q};
+  });
+  const byGoal = goals.map((g, gi) => {
+    const ss = per.filter(s => s.q.goal === gi);
+    const n = ss.reduce((a, s) => a + s.n, 0), w = ss.reduce((a, s) => a + s.wrong, 0);
+    return {goal: g, n, wrong: w};
+  });
+  return {per, byGoal};
+}
+const pct = (w, n) => n ? Math.round(100 * w / n) : 0;
+
+$("showReport").onclick = () => {
+  const el = $("report");
+  if (!el.hidden) { el.hidden = true; $("showReport").textContent = "Vigade ülevaade"; return; }
+  const {per, byGoal} = stats();
+  const rows = per.slice().sort((a, b) => pct(b.wrong, b.n) - pct(a.wrong, a.n));
+  el.innerHTML = "<h3>Mis läks kõige rohkem valesti</h3><table><tr><th>Valesti</th><th>Küsimus</th><th>Kõige sagedasem vale vastus</th></tr>" +
+    rows.map(s => "<tr><td class=\"pct" + (pct(s.wrong, s.n) >= 40 ? " hi" : "") + "\">" + pct(s.wrong, s.n) + " %<small>" + s.wrong + "/" + s.n + "</small></td><td>" +
+      (s.qi + 1) + ". " + esc(s.q.variants[0].q) + "</td><td>" +
+      (s.top ? esc(s.top.text) + " <small>" + s.top.count + "× · " + esc(s.top.why) + "</small>" : "—") + "</td></tr>").join("") + "</table>" +
+    (byGoal.length ? "<h3 style=\"margin-top:18px\">Eesmärgiti</h3><table>" + byGoal.map(g => "<tr><td class=\"pct" + (pct(g.wrong, g.n) >= 40 ? " hi" : "") + "\">" +
+      pct(g.wrong, g.n) + " %</td><td>" + esc(g.goal) + "<small>" + g.wrong + " vale vastust " + g.n + "-st</small></td></tr>").join("") + "</table>" : "") +
+    "<p class=\"note\">Õpilaste nimesid siin ei ole: seda võib näidata projektoril. Esimese küsimuse tekst on versioon 1, teistel versioonidel on teised arvud.</p>";
+  el.hidden = false; $("showReport").textContent = "Peida ülevaade";
+};
+
+// ----- Excel: saved on this computer only -----
+$("xlsx").onclick = () => {
+  const qs = R.quiz.questions, players = Object.values(R.players).sort((a, b) => a.name.localeCompare(b.name, "et"));
+  const date = new Date(R.until || R.created);
+  const ymd = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  const tulemused = [["Nimi", "Hüüdnimi", "Punktid", "Õiged", "Küsimusi", "Vastatud", "Aeg (s)", "Aeg sai otsa", "Lahkus lehelt (korda)", "Eemal (s)"]]
+    .concat(players.map(p => [p.name, p.nick, p.score, p.correct, p.order.length, p.answers.length,
+      Math.round(((p.finished || R.until) - R.until + R.minutes * 60000) / 1000) , p.timeout ? "jah" : "", p.away, p.awaySec]));
+  // per student and question (in file order): 1 right, 0 wrong, empty = not answered
+  const vastused = [["Nimi"].concat(qs.map((_, i) => "K" + (i + 1)))].concat(players.map(p => [p.name].concat(qs.map((_, qi) => {
+    const k = p.order.indexOf(qi), a = p.answers[k]; return a ? (a.ok ? 1 : 0) : "";
+  }))));
+  const {per, byGoal} = stats();
+  const kys = [["Küsimus", "Versioon", "Küsimuse tekst", "Vastusevariant", "Õige", "Valinud (korda)", "Mis viga see on"]];
+  per.forEach(s => s.q.variants.forEach((v, vi) => v.options.forEach((o, oi) =>
+    kys.push([s.qi + 1, vi + 1, oi === 0 ? v.q : "", o, oi === 0 ? "õige" : "", s.picks[vi][oi], v.why[oi] || ""]))));
+  const kokku = [["Küsimus", "Eesmärk", "Vastanud", "Valesti", "Valesti %", "Kõige sagedasem vale vastus", "Mis viga see on"]]
+    .concat(per.map(s => [s.qi + 1, s.q.goal != null && R.quiz.goals ? R.quiz.goals[s.q.goal] : "", s.n, s.wrong, pct(s.wrong, s.n),
+      s.top ? s.top.text : "", s.top ? s.top.why : ""]));
+  if (byGoal.length) kokku.push([], ["Eesmärk", "", "Vastuseid", "Valesti", "Valesti %"], ...byGoal.map(g => [g.goal, "", g.n, g.wrong, pct(g.wrong, g.n)]));
+  const info = [["Väli", "Väärtus"], ["Tunnikontroll", R.quiz.title], ["Tase", R.quiz.level || ""], ["Õppekava", R.quiz.curriculum || ""],
+    ["Kuupäev", date.toLocaleString("et-EE")], ["Aega (min)", R.minutes], ["Osalejaid", players.length],
+    ["Punktid", "Õige vastus 100, kiirus kuni 50 lisaks (−2 iga sekundi eest)."]]
+    .concat((R.quiz.goals || []).map((g, i) => ["Eesmärk " + (i + 1), g]));
+  const slug = R.quiz.title.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  TK.download(TK.xlsx([{name: "Tulemused", rows: tulemused}, {name: "Vastused", rows: vastused}, {name: "Vead", rows: kokku},
+                       {name: "Küsimused", rows: kys}, {name: "Info", rows: info}]),
+              "tunnikontroll-" + (slug || "tulemused") + "-" + ymd + ".xlsx");
+  R.saved = true; save();
+};
+
+$("tryIt").onclick = () => window.open(TK.gameUrl(R.code), "_blank");
+$("newQuiz").onclick = () => {
+  const b = $("newQuiz");
+  if (b.dataset.sure !== "1") {
+    b.dataset.sure = "1"; b.textContent = R.saved ? "Kindel? Tulemused kustuvad brauserist" : "Excel salvestamata! Kustutan ikkagi?";
+    setTimeout(() => { b.dataset.sure = ""; b.textContent = "Uus tunnikontroll"; }, 5000); return;
+  }
+  TK.store.del(SKEY); location.reload();
+};
+
+// ======================= boot =======================
+R = TK.store.get(SKEY);
+if (R && R.created && Date.now() - R.created < KEEP && R.quiz) enterRoom();
+else { R = null; TK.store.del(SKEY); }
+</script>
+</body>
+</html>

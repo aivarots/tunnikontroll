@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tunnikontroll — 5-minutiline lõpuviktoriin matemaatikatunnis</title>
+<meta name="description" content="Tunni lõpus 6 lühiküsimust õpilaste telefonides. Küsimused teeb AI riikliku õppekava järgi, tulemused jäävad õpetaja arvutisse.">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mute:#6e6e73;--hair:rgba(60,60,67,.18);--accent:#087e83;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.07);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+main{max-width:820px;margin:0 auto;padding:56px 20px 80px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.08;letter-spacing:-.025em;margin:6px 0 14px}
+.lead{font-size:19px;color:#3a3a3c;max-width:40em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 44px}
+.cta a{display:inline-block;text-decoration:none;font-weight:600;border-radius:14px;padding:.9em 1.4em}
+.cta .p{background:var(--accent);color:#fff}
+.cta .g{background:rgba(120,120,128,.12);color:#05595c}
+h2{font-size:24px;letter-spacing:-.01em;margin:40px 0 12px}
+ol.steps{list-style:none;padding:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px 18px 64px;position:relative;counter-increment:s}
+ol.steps li::before{content:counter(s);position:absolute;left:18px;top:16px;width:32px;height:32px;border-radius:50%;
+  background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+ol.steps b{display:block}
+p,li{font-size:17px}
+ul.plain{padding-left:20px}
+ul.plain li{margin:6px 0}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:rgba(120,120,128,.12);padding:.1em .35em;border-radius:6px}
+pre{background:var(--card);box-shadow:var(--shadow);border-radius:14px;padding:14px 16px;overflow:auto;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:20px 22px;margin:12px 0}
+.card h3{font-size:18px;margin-bottom:6px}
+a{color:var(--accent)}
+footer{margin-top:56px;color:var(--mute);font-size:15px;border-top:1px solid var(--hair);padding-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Tunnikontroll: viis minutit tunni lõpus, õpilaste telefonides</h1>
+  <p class="lead">Kuus lühikest valikvastustega küsimust tunni teemal. Küsimused teeb AI riikliku õppekava järgi,
+    õpilased skaneerivad QR-koodi, projektoril on edetabel ja lõpus salvestad tulemused Exceli failina.
+    Serverit ei ole: õpilaste nimed ja vastused jõuavad ainult sinu brauserisse.</p>
+  <div class="cta">
+    <a class="p" href="opetaja.html">Ava tunnikontroll</a>
+    <a class="g" href="tunnikontroll-oskus.zip">Laadi alla AI oskus (.zip)</a>
+    <a class="g" href="naidis/tekstulesanded.json" download>Näidisfail</a>
+  </div>
+
+  <h2>Kuidas see käib</h2>
+  <ol class="steps">
+    <li><b>Ütle AI-le teema.</b> Näiteks: „Tee tunnikontroll: ruutvõrrandi lahendivalem, gümnaasium, lai
+      matemaatika, 10. klass.“ AI leiab riiklikust õppekavast õpitulemuse, kirjutab 6 küsimust kolmes versioonis,
+      kontrollib arvutused ja annab sulle ühe faili.</li>
+    <li><b>Ava fail õpetaja lehel.</b> <a href="opetaja.html">opetaja.html</a> → lohista fail sinna → „Näita QR-koodi“.
+      Hoia see aken projektoril lahti.</li>
+    <li><b>Õpilased skaneerivad QR-koodi</b> ja kirjutavad nime (näeb ainult õpetaja) ja hüüdnime (on edetabelis).</li>
+    <li><b>Vajuta „Ava tunnikontroll“.</b> Kõigil on sama 5 minutit. Pinginaabritel on erinevad arvud, küsimuste
+      ja vastuste järjekord on igal õpilasel erinev.</li>
+    <li><b>Kui aeg on läbi,</b> näeb iga õpilane telefonis oma vastuseid koos selgitustega. Sina näed vigade
+      ülevaadet (mis küsimus ja milline vale vastus oli kõige sagedasem) ja salvestad Exceli.</li>
+  </ol>
+
+  <h2>AI oskuse paigaldamine</h2>
+  <div class="card">
+    <h3>Claude (claude.ai)</h3>
+    <p>Laadi alla <a href="tunnikontroll-oskus.zip">tunnikontroll-oskus.zip</a>. Seaded → Capabilities → Skills →
+      „Upload skill“ ja vali see fail (koodi käivitamine peab olema sisse lülitatud). Edaspidi piisab, kui kirjutad
+      vestlusesse „Tee tunnikontroll: …“.</p>
+  </div>
+  <div class="card">
+    <h3>ChatGPT</h3>
+    <p>Kui sinu ChatGPT-s on oskuste (Skills) menüü, laadi sinna sama zip-fail. Kui ei ole, tee
+      <b>oma GPT</b> (Explore GPTs → Create): Instructions väljale kleebi faili <code>SKILL.md</code> sisu, Knowledge alla
+      lae zip-failist kaust <code>references</code> (kõik failid) ja <code>scripts/kontrolli.py</code>, ning lülita sisse
+      „Code Interpreter &amp; Data Analysis“.</p>
+  </div>
+  <div class="card">
+    <h3>Claude Code</h3>
+    <p>Paki zip lahti kausta <code>~/.claude/skills/</code> (nii et tekib <code>~/.claude/skills/tunnikontroll/SKILL.md</code>).</p>
+  </div>
+
+  <h2>Andmed ja privaatsus</h2>
+  <ul class="plain">
+    <li>Õpilaste telefonid ühenduvad otse õpetaja brauseriaknaga (WebRTC). Ühenduse loomisel aitab PeerJS-i avalik
+      vahendusserver, mis näeb ainult juhuslikku ühenduse koodi, mitte nimesid ega vastuseid.</li>
+    <li>Tulemused on õpetaja brauseri mälus kuni 12 tundi (et lehe kogemata sulgemine neid ei kaotaks) ja Exceli fail
+      salvestub ainult õpetaja arvutisse.</li>
+    <li>Küsimuste fail ei sisalda õpilaste andmeid. Õpilaste telefonid ei saa teada, milline vastus on õige, enne kui
+      nad on vastanud: hindab õpetaja brauser.</li>
+    <li>Kui telefonid jäävad mõnes koolivõrgus „Ühendan…“ peale, blokeerib võrk otseühendused. Siis aitab
+      mobiilne internet või TURN-server (vt <code>js/config.js</code>).</li>
+  </ul>
+
+  <footer>Tasuta ja avatud lähtekoodiga (MIT). Lähtekood:
+    <a href="https://github.com/aivarots/tunnikontroll">github.com/aivarots/tunnikontroll</a>.
+    Algselt tehtud ühe gümnaasiumi matemaatikakursuse jaoks 2026.</footer>
+</main>
+</body>
+</html>

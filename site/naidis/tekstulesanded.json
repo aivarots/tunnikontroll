@@ -1,0 +1,334 @@
+{
+ "format": "tunnikontroll/1",
+ "title": "Tekstülesanded ja liikumine",
+ "level": "Gümnaasium, lai matemaatika, 10. klass",
+ "curriculum": "Gümnaasiumi riiklik õppekava, lisa 5, lai matemaatika, II kursus „Võrrandid ja võrrandisüsteemid“: „7) leiab või koostab sobiva võrrandi/võrrandisüsteemi probleemi lahendamiseks; 8) lahendab ainealase või reaalelulise probleemi võrrandite ja/või võrrandisüsteemide abil ning tõlgendab ja esitleb saadud tulemust.“",
+ "minutes": 5,
+ "goals": [
+  "Ma oskan lahendada tekstülesande plaani järgi",
+  "Ma oskan leida keskmise kiiruse",
+  "Ma oskan kasutada valemit s = vt",
+  "Ma oskan arvutada determinandi märke kaotamata",
+  "Ma oskan võtta protsendi õigest kogusest"
+ ],
+ "questions": [
+  {
+   "goal": 0,
+   "variants": [
+    {
+     "q": "Kaks pumpa täidavad basseini koos 3 tunniga, esimene üksi 4 tunniga. Mitu tundi kuluks teisel pumbal üksi?",
+     "options": [
+      "12",
+      "1",
+      "7",
+      "3,5"
+     ],
+     "why": [
+      "",
+      "Ajad ei lahutu: lahutatakse ühe tunni osad 1/3 − 1/4.",
+      "Ajad ei liitu: koos töötades kulub vähem aega.",
+      "Keskmine aeg ei ole teise pumba aeg."
+     ],
+     "explain": "Tunnis täidab teine 1/3 − 1/4 = 1/12 basseinist, seega kulub 12 tundi."
+    },
+    {
+     "q": "Kaks pumpa täidavad basseini koos 2 tunniga, esimene üksi 3 tunniga. Mitu tundi kuluks teisel pumbal üksi?",
+     "options": [
+      "6",
+      "1",
+      "5",
+      "2,5"
+     ],
+     "why": [
+      "",
+      "Ajad ei lahutu: lahutatakse ühe tunni osad 1/2 − 1/3.",
+      "Ajad ei liitu: koos töötades kulub vähem aega.",
+      "Keskmine aeg ei ole teise pumba aeg."
+     ],
+     "explain": "Tunnis täidab teine 1/2 − 1/3 = 1/6 basseinist, seega kulub 6 tundi."
+    },
+    {
+     "q": "Kaks pumpa täidavad basseini koos 6 tunniga, esimene üksi 10 tunniga. Mitu tundi kuluks teisel pumbal üksi?",
+     "options": [
+      "15",
+      "4",
+      "16",
+      "8"
+     ],
+     "why": [
+      "",
+      "Ajad ei lahutu: lahutatakse ühe tunni osad 1/6 − 1/10.",
+      "Ajad ei liitu: koos töötades kulub vähem aega.",
+      "Keskmine aeg ei ole teise pumba aeg."
+     ],
+     "explain": "Tunnis täidab teine 1/6 − 1/10 = 1/15 basseinist, seega kulub 15 tundi."
+    }
+   ]
+  },
+  {
+   "goal": 0,
+   "variants": [
+    {
+     "q": "Kahekohalise arvu kümneliste number on x ja üheliste number y. Kuidas avaldub arv, mille numbrid on vahetatud?",
+     "options": [
+      "10y + x",
+      "10x + y",
+      "y + x",
+      "10yx"
+     ],
+     "why": [
+      "",
+      "See on esialgne arv.",
+      "See on numbrite summa, mitte arv.",
+      "Numbreid ei korrutata."
+     ],
+     "explain": "Vahetatud arvus on kümneliste number y ja üheliste number x: 10y + x."
+    },
+    {
+     "q": "Kahekohalise arvu üheliste number on y ja kümneliste number on sellest 3 võrra suurem. Kuidas avaldub arv?",
+     "options": [
+      "11y + 30",
+      "11y + 3",
+      "2y + 3",
+      "10y + y + 3"
+     ],
+     "why": [
+      "",
+      "Kümneliste number korrutatakse 10-ga: 10(y + 3) = 10y + 30.",
+      "See on numbrite summa.",
+      "Kümnelistes on y + 3, mitte y."
+     ],
+     "explain": "Arv on 10(y + 3) + y = 11y + 30."
+    },
+    {
+     "q": "Kahekohalise arvu kümneliste number on x ja üheliste number on sellest 2 korda suurem. Kuidas avaldub arv?",
+     "options": [
+      "12x",
+      "3x",
+      "20x + x",
+      "10x + 2"
+     ],
+     "why": [
+      "",
+      "See on numbrite summa, mitte arv.",
+      "Kümnelistes on x, ühelistes 2x: 10x + 2x.",
+      "Üheliste number on 2x, mitte 2."
+     ],
+     "explain": "Arv on 10x + 2x = 12x."
+    }
+   ]
+  },
+  {
+   "goal": 1,
+   "variants": [
+    {
+     "q": "Jalgrattur sõitis 60 km kiirusega 20 km/h ja järgmised 60 km kiirusega 30 km/h. Leidke tema keskmine kiirus (km/h).",
+     "options": [
+      "24",
+      "25",
+      "12",
+      "50"
+     ],
+     "why": [
+      "",
+      "Keskmine kiirus ei ole kiiruste keskmine.",
+      "Tee kokku on 120 km, mitte 60 km.",
+      "Kiirusi ei liideta."
+     ],
+     "explain": "Aeg 60 : 20 + 60 : 30 = 5 h; keskmine kiirus 120 : 5 = 24 km/h."
+    },
+    {
+     "q": "Jalgrattur sõitis 40 km kiirusega 10 km/h ja järgmised 40 km kiirusega 40 km/h. Leidke tema keskmine kiirus (km/h).",
+     "options": [
+      "16",
+      "25",
+      "8",
+      "50"
+     ],
+     "why": [
+      "",
+      "Keskmine kiirus ei ole kiiruste keskmine.",
+      "Tee kokku on 80 km, mitte 40 km.",
+      "Kiirusi ei liideta."
+     ],
+     "explain": "Aeg 40 : 10 + 40 : 40 = 5 h; keskmine kiirus 80 : 5 = 16 km/h."
+    },
+    {
+     "q": "Jalgrattur sõitis 12 km kiirusega 4 km/h ja järgmised 12 km kiirusega 12 km/h. Leidke tema keskmine kiirus (km/h).",
+     "options": [
+      "6",
+      "8",
+      "3",
+      "16"
+     ],
+     "why": [
+      "",
+      "Keskmine kiirus ei ole kiiruste keskmine.",
+      "Tee kokku on 24 km, mitte 12 km.",
+      "Kiirusi ei liideta."
+     ],
+     "explain": "Aeg 12 : 4 + 12 : 12 = 4 h; keskmine kiirus 24 : 4 = 6 km/h."
+    }
+   ]
+  },
+  {
+   "goal": 2,
+   "variants": [
+    {
+     "q": "Auto sõidab 45 minutit kiirusega v km/h. Kui pikk on läbitud tee kilomeetrites?",
+     "options": [
+      "0,75v",
+      "45v",
+      "v : 0,75",
+      "v + 0,75"
+     ],
+     "why": [
+      "",
+      "Minutid tuleb teisendada tundideks: 45 min = 0,75 h.",
+      "Tee = kiirus · aeg, mitte jagatis.",
+      "Tee = kiirus · aeg, mitte summa."
+     ],
+     "explain": "45 min = 0,75 h, seega s = vt = 0,75v km."
+    },
+    {
+     "q": "Auto sõidab 12 minutit kiirusega v km/h. Kui pikk on läbitud tee kilomeetrites?",
+     "options": [
+      "0,2v",
+      "12v",
+      "v : 0,2",
+      "v + 0,2"
+     ],
+     "why": [
+      "",
+      "Minutid tuleb teisendada tundideks: 12 min = 0,2 h.",
+      "Tee = kiirus · aeg, mitte jagatis.",
+      "Tee = kiirus · aeg, mitte summa."
+     ],
+     "explain": "12 min = 0,2 h, seega s = vt = 0,2v km."
+    },
+    {
+     "q": "Auto sõidab 90 minutit kiirusega v km/h. Kui pikk on läbitud tee kilomeetrites?",
+     "options": [
+      "1,5v",
+      "90v",
+      "v : 1,5",
+      "v + 1,5"
+     ],
+     "why": [
+      "",
+      "Minutid tuleb teisendada tundideks: 90 min = 1,5 h.",
+      "Tee = kiirus · aeg, mitte jagatis.",
+      "Tee = kiirus · aeg, mitte summa."
+     ],
+     "explain": "90 min = 1,5 h, seega s = vt = 1,5v km."
+    }
+   ]
+  },
+  {
+   "goal": 3,
+   "variants": [
+    {
+     "q": "Arvutage determinant, mille esimene rida on −2; 3 ja teine rida 4; −5.",
+     "options": [
+      "−2",
+      "−22",
+      "22",
+      "2"
+     ],
+     "why": [
+      "",
+      "Märk läks kaotsi: −2 · −5 = 10.",
+      "Korrutised lahutatakse, mitte ei liideta.",
+      "Lahutati vales järjekorras: a · d − c · b."
+     ],
+     "explain": "(−2) · (−5) − 4 · 3 = 10 − 12 = −2."
+    },
+    {
+     "q": "Arvutage determinant, mille esimene rida on −4; −1 ja teine rida 3; −2.",
+     "options": [
+      "11",
+      "−5",
+      "5",
+      "−11"
+     ],
+     "why": [
+      "",
+      "Märk läks kaotsi: −4 · −2 = 8.",
+      "Korrutised lahutatakse, mitte ei liideta.",
+      "Lahutati vales järjekorras: a · d − c · b."
+     ],
+     "explain": "(−4) · (−2) − 3 · (−1) = 8 − (−3) = 11."
+    },
+    {
+     "q": "Arvutage determinant, mille esimene rida on 5; −3 ja teine rida −2; −4.",
+     "options": [
+      "−26",
+      "14",
+      "−14",
+      "26"
+     ],
+     "why": [
+      "",
+      "Märk läks kaotsi: 5 · −4 = −20.",
+      "Korrutised lahutatakse, mitte ei liideta.",
+      "Lahutati vales järjekorras: a · d − c · b."
+     ],
+     "explain": "5 · (−4) − (−2) · (−3) = −20 − 6 = −26."
+    }
+   ]
+  },
+  {
+   "goal": 4,
+   "variants": [
+    {
+     "q": "Värske rabarber sisaldab 88 % vett, kuivatatud 10 % vett. Kui palju värsket rabarberit on vaja (x g), et saada 270 g kuivatatut? Milline võrrand sobib?",
+     "options": [
+      "0,12x = 0,9 · 270",
+      "0,12x = 0,1 · 270",
+      "0,88x = 0,1 · 270",
+      "0,9x = 0,12 · 270"
+     ],
+     "why": [
+      "",
+      "10 % on vesi; kuivainet on 90 %.",
+      "Vesi aurab, samaks jääb kuivaine.",
+      "Protsendid vahetati: 90 % võetakse 270 g-st."
+     ],
+     "explain": "Kuivaine jääb samaks: 90 % · 270 = 243 g; 0,12x = 243, x = 2025 g."
+    },
+    {
+     "q": "Värske ploom sisaldab 85 % vett, kuivatatud 25 % vett. Kui palju värsket ploomi on vaja (x g), et saada 120 g kuivatatut? Milline võrrand sobib?",
+     "options": [
+      "0,15x = 0,75 · 120",
+      "0,15x = 0,25 · 120",
+      "0,85x = 0,25 · 120",
+      "0,75x = 0,15 · 120"
+     ],
+     "why": [
+      "",
+      "25 % on vesi; kuivainet on 75 %.",
+      "Vesi aurab, samaks jääb kuivaine.",
+      "Protsendid vahetati: 75 % võetakse 120 g-st."
+     ],
+     "explain": "Kuivaine jääb samaks: 75 % · 120 = 90 g; 0,15x = 90, x = 600 g."
+    },
+    {
+     "q": "Värske seen sisaldab 92 % vett, kuivatatud 20 % vett. Kui palju värsket seent on vaja (x g), et saada 60 g kuivatatut? Milline võrrand sobib?",
+     "options": [
+      "0,08x = 0,8 · 60",
+      "0,08x = 0,2 · 60",
+      "0,92x = 0,2 · 60",
+      "0,8x = 0,08 · 60"
+     ],
+     "why": [
+      "",
+      "20 % on vesi; kuivainet on 80 %.",
+      "Vesi aurab, samaks jääb kuivaine.",
+      "Protsendid vahetati: 80 % võetakse 60 g-st."
+     ],
+     "explain": "Kuivaine jääb samaks: 80 % · 60 = 48 g; 0,08x = 48, x = 600 g."
+    }
+   ]
+  }
+ ]
+}
