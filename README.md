@@ -11,6 +11,10 @@ matemaatikaõpetajale Eestis.
 - **Õpilased skaneerivad** ja mängivad; pärast tähtaega näeb igaüks oma vastuseid koos selgitustega.
 - **Õpetaja salvestab Exceli**: tulemused, vastused küsimuste kaupa, vigade ülevaade.
 
+Paigaldamine: Claude Code `/plugin install tunnikontroll --marketplace aivarots/tunnikontroll`; Codex
+`codex plugin marketplace add aivarots/tunnikontroll`; ChatGPT (kooli konto) Admin → Plugins → Import marketplace
+selle repo URL-iga; teised võimalused avalehel.
+
 Serverit ei ole. Telefonid ühenduvad otse õpetaja brauseriaknaga (WebRTC, PeerJS); õpilaste nimed ja
 vastused ei lähe kuhugi mujale. Avaleht: https://aivarots.github.io/tunnikontroll/
 
