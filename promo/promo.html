@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<title>Tunnikontroll — promo</title>
+<!-- Promo shot: the real teacher page and the real game, filled with sample data (näidisandmed).
+     Serve the repo root (python -m http.server 8765), open /promo/promo.html at 1600×1000, screenshot.
+     ?only=phone or ?only=projector shows one of them alone. Not published (only site/ is). -->
+<style>
+:root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:1000px;overflow:hidden}
+body{font-family:var(--font);background:linear-gradient(160deg,#e9f4f4 0%,#f2f2f7 55%,#ece9f5 100%);position:relative}
+.laptop{position:absolute;left:40px;top:175px;width:1080px}
+.screen{background:#1c1c1e;border-radius:22px 22px 6px 6px;padding:14px;box-shadow:0 30px 70px rgba(20,30,40,.18)}
+.screen .vp{width:1052px;height:657px;overflow:hidden;border-radius:8px;background:#f2f2f7}
+.screen iframe{width:1600px;height:1000px;border:0;transform:scale(.6575);transform-origin:0 0}
+.base{height:22px;margin:0 -50px;background:linear-gradient(#d8d8dd,#b9b9c0);border-radius:0 0 18px 18px;box-shadow:0 18px 30px rgba(20,30,40,.12)}
+.phone{position:absolute;right:60px;top:150px;width:380px;height:800px;background:#1c1c1e;border-radius:58px;padding:13px;
+  box-shadow:0 40px 80px rgba(20,30,40,.28),0 0 0 2px #3a3a3c inset}
+.phone .vp{width:354px;height:774px;border-radius:46px;overflow:hidden;background:#f2f2f7;position:relative}
+.phone iframe{width:390px;height:853px;border:0;transform:scale(.9077);transform-origin:0 0}
+.notch{position:absolute;left:50%;top:10px;width:110px;height:32px;margin-left:-55px;background:#1c1c1e;border-radius:20px;z-index:2}
+h1{position:absolute;left:70px;top:44px;font-size:46px;letter-spacing:-.025em;color:#1c1c1e;font-weight:700}
+h1 span{color:#087e83}
+p.sub{position:absolute;left:72px;top:104px;font-size:21px;color:#3a3a3c}
+.only-phone,.only-projector{background:#f2f2f7}
+.only-phone .laptop,.only-phone h1,.only-phone p.sub,.only-projector .phone,.only-projector h1,.only-projector p.sub{display:none}
+.only-phone{width:420px;height:840px}
+.only-phone .phone{left:20px;top:20px;right:auto}
+.only-projector .laptop{left:0;top:0;width:1600px}
+.only-projector .screen{padding:0;border-radius:0;box-shadow:none}
+.only-projector .screen .vp{width:1600px;height:1000px;border-radius:0}
+.only-projector .screen iframe{transform:none}
+.only-projector .base{display:none}
+</style>
+</head>
+<body>
+<h1>Tunnikontroll: <span>5 minutit tunni lõpus</span></h1>
+<p class="sub">AI teeb küsimused riikliku õppekava järgi · õpilased vastavad telefonis · tulemused jäävad õpetaja arvutisse</p>
+<div class="laptop"><div class="screen"><div class="vp"><iframe id="t" src="../site/opetaja.html"></iframe></div></div><div class="base"></div></div>
+<div class="phone"><div class="notch"></div><div class="vp"><iframe id="m" src="../site/m.html#promo"></iframe></div></div>
+<script>
+const only = new URLSearchParams(location.search).get("only");
+if (only) document.body.className = "only-" + only;
+const NICKS = [["Siil", 6, 812], ["Pi-poiss", 6, 776], ["Kaarel3000", 5, 701], ["Muumi", 5, 655], ["Nullkoht", 5, 618],
+               ["Delta", 4, 540], ["Ruutjuur", 4, 497], ["Kass Arvo", 3, 371]];
+const PLAYING = ["Hüpotenuus", "Mari-Liis", "Vektor", "Sigma", "Paraboola"];
+
+async function waitFor(win, test) { for (let i = 0; i < 100 && !test(); i++) await new Promise(r => setTimeout(r, 100)); }
+
+// The pages keep their state in top-level let/const, which is not on window: stage them with eval inside each frame.
+document.getElementById("t").onload = async function () {
+  const w = this.contentWindow;
+  const quiz = await (await fetch("../site/naidis/tekstulesanded.json")).json();
+  w.__promo = {quiz, NICKS, PLAYING};
+  w.eval(`(() => {
+    const {quiz, NICKS, PLAYING} = window.__promo, players = {};
+    const mk = (nick, correct, score, done) => ({name: nick, nick, order: [0,1,2,3,4,5], vi: [0,0,0,0,0,0], perm: [],
+      answers: Array(done ? 6 : 3).fill({ok: true}), score, correct, done, away: 0, awaySec: 0});
+    NICKS.forEach(([n, c, s]) => players[n] = mk(n, c, s, true));
+    PLAYING.forEach(n => players[n] = mk(n, 0, 0, false));
+    R = {code: "k7p3ma", quiz, minutes: 5, until: Date.now() + 167000, created: Date.now(), players, cids: {}, closedSent: false};
+    startPeer = () => {};                                  // no network for a still picture
+    enterRoom();
+    $("peerstate").textContent = "";
+    $("host").textContent = "aivarots.github.io/tunnikontroll/m.html";
+    // the promo QR leads to the landing page, not to a room that will not exist
+    const qr = qrcode(0, "M"); qr.addData("https://aivarots.github.io/tunnikontroll/"); qr.make();
+    $("qr").innerHTML = qr.createSvgTag({cellSize: 8, margin: 2, scalable: true});
+    render(); clearInterval(tick);                         // freeze the clock at 2:47
+  })()`);
+};
+
+document.getElementById("m").onload = function () {
+  const w = this.contentWindow;
+  const stage = () => w.eval(`(() => {
+    if (peer) { peer.removeAllListeners && peer.removeAllListeners(); peer.destroy(); }
+    clearTimeout(retryT);
+    $("net").hidden = true;
+    info = {title: "Tekstülesanded ja liikumine", n: 6, minutes: 5}; offset = 0;
+    const blank = {q: "", options: []};
+    adopt({name: "Mari-Liis", nick: "Mari-Liis", until: Date.now() + 167000, k: 3, score: 298, correct: 2, done: false,
+           marks: ["ok", "bad", "ok"],
+           questions: [blank, blank, blank,
+             {q: "Jalgrattur sõitis 60\u00a0km kiirusega 20\u00a0km/h ja järgmised 60\u00a0km kiirusega 30\u00a0km/h. Leidke tema keskmine kiirus (km/h).",
+              options: ["25", "24", "12", "50"]}, blank, blank]});
+    S.away = 0; S.awayMs = 0; showAway();
+    clearInterval(tick); clock();
+    $("net").hidden = true;
+  })()`);
+  setTimeout(stage, 600);
+};
+</script>
+</body>
+</html>
