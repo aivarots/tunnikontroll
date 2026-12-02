@@ -115,11 +115,12 @@ ol.lb li:nth-child(3) .r{background:var(--bronze);color:#fff}
 <div id="setup">
   <div class="eyebrow">Tunnikontroll · õpetajale</div>
   <h1>Ava tunnikontroll</h1>
-  <p class="lead">Laadi siia AI tehtud tunnikontrolli fail. Õpilased skaneerivad QR-koodi, tulemused tulevad ainult sellesse
-    brauseriaknasse ja lõpus salvestad need Exceli failina oma arvutisse. Serverit ei ole.</p>
+  <p class="lead">Klõpsa AI antud tunnikontrolli lingil või laadi siia AI tehtud fail. Õpilased skaneerivad QR-koodi,
+    tulemused tulevad ainult sellesse brauseriaknasse ja lõpus salvestad need Exceli failina oma arvutisse. Serverit ei ole.</p>
+  <div class="card" id="prev" hidden></div>
 
-  <div class="card">
-    <h2>1. Tunnikontrolli fail</h2>
+  <div class="card" id="fromFile">
+    <h2>Tunnikontrolli fail</h2>
     <div class="drop" id="drop"><b>Lohista fail siia</b> või klõpsa ja vali fail (.json)</div>
     <input type="file" id="file" accept=".json,application/json" hidden>
     <details><summary>…või kleebi faili sisu</summary>
@@ -130,7 +131,7 @@ ol.lb li:nth-child(3) .r{background:var(--bronze);color:#fff}
   </div>
 
   <div class="card" id="summary" hidden>
-    <h2>2. Kontrolli ja alusta</h2>
+    <h2>Kontrolli ja alusta</h2>
     <dl class="sum" id="sum"></dl>
     <details><summary>Näita kõiki küsimusi koos vastustega (ainult õpetajale)</summary><div class="akey" id="akey"></div></details>
     <div class="row">
@@ -478,9 +479,31 @@ $("newQuiz").onclick = () => {
 };
 
 // ======================= boot =======================
-R = TK.store.get(SKEY);
-if (R && R.created && Date.now() - R.created < KEEP && R.quiz) enterRoom();
-else { R = null; TK.store.del(SKEY); }
+// The AI's link carries the quiz after #q= (scripts/link.py): nothing to upload. The hash is cleared at
+// once, so a reload goes back to the room and the link with the answers does not stay in the address bar.
+async function boot() {
+  const link = location.hash.match(/^#q=([\w.-]+)$/);
+  let old = TK.store.get(SKEY);
+  if (!(old && old.created && Date.now() - old.created < KEEP && old.quiz)) { old = null; TK.store.del(SKEY); }
+  if (!link) { if (old) { R = old; enterRoom(); } return; }
+  history.replaceState(null, "", location.pathname);
+  try { loadText(await TK.decodeQuizLink(link[1])); }
+  catch (e) {
+    $("problems").hidden = false;
+    $("problems").innerHTML = "<b>Link on katki.</b> Tõenäoliselt jäi osa lingist kopeerimisel maha. Palu AI-lt link uuesti või kasuta faili.";
+    return;
+  }
+  if (!$("summary").hidden) $("fromFile").hidden = true;
+  if (old) {
+    const n = Object.keys(old.players || {}).length;
+    $("prev").hidden = false;
+    $("prev").innerHTML = "Brauseris on veel eelmine tunnikontroll „" + esc(old.quiz.title) + "“ (" + n + " õpilast" +
+      (old.saved || !n ? "" : ", <b>Excel salvestamata</b>") + "). Uue alustamisel eelmise tulemused kustuvad. " +
+      '<button class="ghost" id="backToOld">Ava eelmine</button>';
+    $("backToOld").onclick = () => { $("prev").hidden = true; R = old; enterRoom(); };
+  }
+}
+boot();
 </script>
 </body>
 </html>

@@ -5,8 +5,8 @@ matemaatikaõpetajale Eestis.
 
 - **Õpetaja ütleb AI-le teema** („Tee tunnikontroll: protsendi leidmine, 6. klass“). AI oskus
   (`plugin/skills/tunnikontroll/`) leiab riiklikust õppekavast õpitulemuse, kirjutab 6 küsimust kolmes versioonis
-  (iga vale vastus on tüüpiline viga koos selgitusega), kontrollib arvutused koodiga ja annab ühe JSON-faili.
-- **Õpetaja avab faili** lehel https://aivarots.github.io/tunnikontroll/opetaja.html, projektoril on QR-kood,
+  (iga vale vastus on tüüpiline viga koos selgitusega), kontrollib arvutused koodiga ja annab lingi, milles küsimused on sees (`#q=…`, ei lähe serverisse).
+- **Õpetaja klõpsab lingil** (või lohistab faili lehele opetaja.html), projektoril on QR-kood,
   kell ja edetabel.
 - **Õpilased skaneerivad** ja mängivad; pärast tähtaega näeb igaüks oma vastuseid koos selgitustega.
 - **Õpetaja salvestab Exceli**: tulemused, vastused küsimuste kaupa, vigade ülevaade.

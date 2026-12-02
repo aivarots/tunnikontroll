@@ -82,6 +82,16 @@ TK.checkQuiz = function (z) {
   return p;
 };
 
+// A quiz inside the teacher's link: opetaja.html#q=1.<base64url of raw-deflated JSON> (made by the skill's
+// scripts/link.py). The part after # never reaches a server.
+TK.decodeQuizLink = async function (s) {
+  if (!s.startsWith("1.")) throw new Error("unknown link version");
+  const b64 = s.slice(2).replace(/-/g, "+").replace(/_/g, "/");
+  const bin = Uint8Array.from(atob(b64 + "=".repeat((4 - b64.length % 4) % 4)), c => c.charCodeAt(0));
+  const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return await new Response(stream).text();
+};
+
 // A minimal .xlsx writer: sheets of rows (strings and numbers), first row bold. No library, no network:
 // the file is built in the teacher's browser and saved on the teacher's computer only.
 TK.xlsx = (function () {

@@ -52,12 +52,19 @@ whole quiz: get it right.
 6. **Validate the file**: run `python scripts/kontrolli.py <file>.json` if you can run code. It checks
    the format and the typography rules. Fix every ERROR; read every WARN.
 
-7. **Hand over**: give the file as a downloadable `.json` (name it from the topic, e.g.
-   `ruutvorrand-lahendivalem.json`). If you cannot attach files, print the JSON in one code block. Then
-   in Estonian, briefly: the curriculum outcome used, the goals, one line per question saying what it
-   tests, whether the maths was machine-checked, and how to use it:
-   „Ava https://aivarots.github.io/tunnikontroll/opetaja.html, lohista fail sinna, vajuta „Näita
-   QR-koodi“ ja tunni lõpus „Ava tunnikontroll“. Tulemused salvestad nupuga „Salvesta Excel“.“
+7. **Hand over a link** — the teacher should not have to upload anything. Save the quiz as a `.json`
+   file and run `python scripts/link.py <file>.json`: it checks the file again and prints the teacher's
+   link (`https://aivarots.github.io/tunnikontroll/opetaja.html#q=1.…`, about 3 000 characters; the
+   quiz is inside the link, compressed). Give that link as **one clickable Markdown link** with the
+   text „Ava tunnikontroll“, never broken across lines or shortened. Also attach the `.json` file
+   (name it from the topic, e.g. `ruutvorrand-lahendivalem.json`) as a backup.
+   If you cannot run code, you cannot make the link: give the `.json` file (or the JSON in one code
+   block) and tell the teacher to drop it onto https://aivarots.github.io/tunnikontroll/opetaja.html.
+   Then in Estonian, briefly: the curriculum outcome used, the goals, one line per question saying
+   what it tests, whether the maths was machine-checked, and how to use it:
+   „Klõpsa lingil (projektoriga arvutis), kontrolli küsimusi ja vajuta „Näita QR-koodi“; tunni lõpus
+   „Ava tunnikontroll“. Tulemused salvestad nupuga „Salvesta Excel“. Linki ära õpilastele jaga: selles
+   on õiged vastused — õpilased saavad oma lingi QR-koodist.“
 
 ## Rules that are easy to forget
 
@@ -78,3 +85,4 @@ whole quiz: get it right.
 - `references/formaat.md` — the JSON format, field by field, with an example.
 - `references/oppekavad/` — the national curricula, maths parts, verbatim; `README.md` is the index.
 - `scripts/kontrolli.py` — format and typography check (Python 3, no packages needed).
+- `scripts/link.py` — makes the teacher's link from a checked quiz file.

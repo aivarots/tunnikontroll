@@ -1,6 +1,6 @@
 {
   "name": "tunnikontroll",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Viieminutiline lõpuviktoriin matemaatikatunnis: AI teeb 6 küsimust Eesti riikliku õppekava järgi, tulemused jäävad õpetaja arvutisse.",
   "author": {"name": "Aivar Ots", "url": "https://github.com/aivarots"},
   "homepage": "https://aivarots.github.io/tunnikontroll/",
